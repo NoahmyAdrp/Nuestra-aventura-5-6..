@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#180d2c">
+<title>Una aventura de dos ❤️</title>
+<style>
+:root{--bg:#10091e;--panel:#211337;--pink:#ff8fc9;--gold:#ffd76a;--text:#fff3fb;--muted:#d6c2df}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,#42205b 0,#180e2b 45%,#0d0817 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center;padding:18px}
+main{width:min(920px,100%);margin:auto}
+header{text-align:center;margin-bottom:14px}
+h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:4px 0;color:#ffd2ec;text-shadow:0 0 18px #e94ca5}
+header p{margin:5px;color:var(--muted)}
+.panel{background:#1b102bcc;border:1px solid #79518e;border-radius:18px;padding:14px;box-shadow:0 12px 40px #0006}
+.hud{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.pill{background:#39214f;border:1px solid #805b98;border-radius:999px;padding:7px 12px;font-size:.92rem}
+#gameWrap{position:relative;border:3px solid #7c4d91;border-radius:12px;overflow:hidden;background:#191329}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin:10px 0}
+.controls{display:grid;grid-template-columns:repeat(3,54px);grid-template-rows:repeat(2,48px);gap:7px;justify-content:center;margin:12px auto 2px}
+.controls button{border:1px solid #9d6ab4;background:#39214f;color:white;border-radius:12px;font-size:1.25rem;touch-action:manipulation}
+.controls button:active{background:#a84991}
+.controls .up{grid-column:2}.controls .left{grid-column:1;grid-row:2}.controls .down{grid-column:2;grid-row:2}.controls .right{grid-column:3;grid-row:2}
+.help{text-align:center;color:var(--muted);font-size:.88rem;margin:8px 0 0}
+.modal{position:fixed;inset:0;background:#090511d9;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}
+.modal.show{display:flex}
+.dialog{width:min(510px,100%);background:linear-gradient(160deg,#39204d,#1b102c);border:2px solid #d17ab6;border-radius:20px;padding:22px;box-shadow:0 0 40px #e64ba855}
+.dialog h2{margin:0 0 8px;color:#ffd1ec}
+.dialog p{color:#f2dfef;line-height:1.5}
+.answers{display:grid;gap:9px;margin:16px 0}
+.answers button,.action{border:1px solid #a66ab6;background:#2c1940;color:white;border-radius:12px;padding:12px;text-align:left;font-size:1rem;cursor:pointer}
+.answers button:hover,.action:hover{background:#63365f}
+.feedback{min-height:26px;color:#ffe18c;font-weight:600}
+.action{background:#a33e83;text-align:center;width:100%;font-weight:700}
+#endScreen{display:none;text-align:center;padding:26px 10px}
+#endScreen h2{font-size:2rem;color:#ffd2ec}
+#endScreen p{line-height:1.7;color:#f1dced}
+@media(min-width:700px){.controls{display:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Una aventura de dos ❤️</h1>
+<p>Seis meses de recuerdos, caminos y un mismo destino.</p>
+</header>
+<section class="panel" id="gamePanel">
+<div class="hud">
+<span class="pill" id="levelLabel">Mundo 1 de 4</span>
+<span class="pill" id="giftLabel">🎁 Recuerdos: 0/4</span>
+</div>
+<div id="gameWrap"><canvas id="game" width="576" height="432" aria-label="Juego de aventura pixel art"></canvas></div>
+<div class="legend"><span>🧍 Frey</span><span>🎁 Regalo con pregunta</span><span>🚪 Portal de salida</span><span>🌷 Recuerdo desbloqueado</span></div>
+<div class="controls" aria-label="Controles táctiles">
+<button class="up" data-move="0,-1">▲</button>
+<button class="left" data-move="-1,0">◀</button>
+<button class="down" data-move="0,1">▼</button>
+<button class="right" data-move="1,0">▶</button>
+</div>
+<p class="help">Usá las flechas o WASD para moverte. Encontrá el regalo y respondé la pregunta para abrir el portal.</p>
+</section>
+<section id="endScreen" class="panel">
+<div style="font-size:3rem">💗✨💗</div>
+<h2>¡Llegaste a tu destino!</h2>
+<p>Cuatro mundos, cuatro recuerdos y una sola aventura: la nuestra.<br><br>
+Aunque haya kilómetros entre nosotros, seguimos eligiéndonos y encontrando la manera de salir adelante. Gracias por estos seis meses, por cada momento y por cada risa, estos meses hablan por si solos y la felicidad que trajiste a mi vida, te amo siempre se quedo corto y mas con todo lo que todavía nos espera, ya vamos por la mitad de un año que comparto con vos y espero con muchas ansias nuestro primer aniversario y espero que podamos estar juntos para celebrarlo, esto no es mucho, sabes q dibujar es mi verdadera pasion y algun dia te entregare ese dibujo que tanto anelo mostrarte, pero aun asi cada palabra esta dicha desde el corazon y con muchos errores en el proceso pero esto siempre te va a decir cuanto te amo, desde el capitulo uno hasta ahora el capitulo 5 y 6, este capitulo es corto pero cada palabra es larga y real como estos meses y nuestro amor, te amo mi niño, mi Nisu.<br><br><strong>Frey x Noah — nuestra aventura continúa. ❤️</strong></p>
+<button class="action" onclick="location.reload()">Volver a jugar</button>
+</section>
+</main>
+
+<div class="modal" id="quizModal">
+<div class="dialog">
+<h2 id="quizTitle">Un recuerdo te espera 🎁</h2>
+<p id="questionText"></p>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<button class="action" id="closeQuiz" style="display:none">¡Abrir mi regalo!</button>
+</div>
+</div>
+<div class="modal" id="memoryModal">
+<div class="dialog">
+<h2 id="memoryTitle">Un recuerdo para nosotros 💌</h2>
+<p id="memoryText"></p>
+<button class="action" id="continueBtn">Seguir la aventura</button>
+</div>
+</div>
+
+<script>
+const TILE=48, COLS=12, ROWS=9;
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+ctx.imageSmoothingEnabled=false;
+
+// Podés personalizar preguntas, opciones y recuerdos editando este bloque.
+const worlds=[
+ {name:"El comienzo",start:[1,1],chest:[9,1],exit:[10,7],
+  walls:[[3,0],[3,1],[3,2],[3,3],[5,2],[6,2],[7,2],[8,2],[5,4],[5,5],[5,6],[7,5],[8,5],[9,5],[2,6],[3,6]],
+  question:"¿Qué día comenzó nuestra historia?", options:["4 de junio de 2026","4 de julio de 2026","17 de abril de 2026"],correct:0,
+  hint:"Pensá en el día 4, el mismo número que celebramos cada mes.",
+  memory:"Todo empezó un día 4. Y sin saber todo lo que vendría, comenzamos a escribir una historia que hoy ya tiene seis meses hoy estoy orgullosa de lo que estamos construyendo y agradecida que me incluyas en tus planes para todo esto, gracias por un mes mas mi niño ❤️",
+  color:"#49305e"},
+ {name:"Dos países, un vínculo",start:[1,1],chest:[10,4],exit:[10,7],
+  walls:[[4,0],[4,1],[4,2],[4,3],[2,3],[3,3],[6,2],[7,2],[8,2],[8,3],[3,5],[4,5],[5,5],[6,5],[7,5],[2,7],[3,7]],
+  question:"¿a que pais queremos ir?",options:["Argentina","españa","japon"],correct:1,
+  hint:"Es un país planeado por nosotros.",
+  memory:"países distintos, horarios distintos y kilómetros de por medio, pero nos espera una hermosa vida juntos mi pequeña garrapatita.",
+  color:"#31516a"},
+ {name:"Siempre adelante",start:[1,1],chest:[9,7],exit:[10,1],
+  walls:[[2,1],[3,1],[4,1],[6,1],[7,1],[8,1],[4,2],[4,3],[4,4],[6,3],[7,3],[8,3],[2,5],[3,5],[4,5],[6,5],[6,6],[7,6],[8,6]],
+  question:"Cuando aparecen momentos difíciles, ¿qué intentamos hacer?",options:["Rendirnos a la primera","Ignorarnos por completo","Salir adelante juntos"],correct:2,
+  hint:"Es algo que ustedes han demostrado más de una vez: no dejar que un problema sea el final.",
+  memory:"No todo es perfecto, pero hay algo importante: incluso cuando aparecen dificultades, buscamos la forma de seguir adelante y siempre juntos como el equipo q somos. Eso también forma parte de nuestra historia. 💞",
+  color:"#62405d"},
+ {name:"Nuestro destino",start:[1,7],chest:[9,1],exit:[10,7],
+  walls:[[2,0],[2,1],[2,2],[2,3],[4,3],[5,3],[6,3],[7,3],[8,3],[4,5],[4,6],[4,7],[6,5],[7,5],[8,5],[1,4],[2,4],[9,6],[9,7]],
+  question:"¿Qué es lo que hace que esta aventura siga teniendo sentido?",options:["Los regalos materiales","Las ganas de seguir eligiéndonos","Llegar rápido al final"],correct:1,
+  hint:"La respuesta no es un objeto ni una meta: tiene que ver con nosotros dos.",
+  memory:"El futuro todavía tiene muchas páginas en blanco. Ojalá podamos llenarlas de momentos, proyectos y nuevas aventuras. Lo más lindo es que todavía nos queda muchísimo por vivir. 🌷",
+  color:"#69415f"}
+];
+let worldIndex=0,player={x:1,y:1,step:0,dir:1},unlocked=false,quizSolved=false,modalOpen=false;
+let gifts=0,moveLock=false;
+const levelLabel=document.getElementById('levelLabel'),giftLabel=document.getElementById('giftLabel');
+const quizModal=document.getElementById('quizModal'),memoryModal=document.getElementById('memoryModal');
+function current(){return worlds[worldIndex]}
+function same(a,b){return a[0]===b[0]&&a[1]===b[1]}
+function hasWall(x,y){return x<0||y<0||x>=COLS||y>=ROWS||current().walls.some(p=>p[0]===x&&p[1]===y)}
+function tileRect(x,y,color){ctx.fillStyle=color;ctx.fillRect(x*TILE,y*TILE,TILE,TILE)}
+function drawFloor(){
+ const w=current();ctx.clearRect(0,0,canvas.width,canvas.height);
+ for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+  tileRect(x,y,(x+y)%2?"#33264a":"#392b50");
+  ctx.fillStyle="#ffffff0b";ctx.fillRect(x*TILE+5,y*TILE+5,3,3);
+ }
+ w.walls.forEach(([x,y])=>{tileRect(x,y,"#171126");ctx.fillStyle="#75548a";ctx.fillRect(x*TILE+4,y*TILE+4,40,40);ctx.fillStyle="#4b355e";ctx.fillRect(x*TILE+8,y*TILE+8,32,32)});
+ // pequeños detalles del mundo
+ for(let i=0;i<7;i++){let x=(i*7+2)%COLS,y=(i*5+1)%ROWS;if(!hasWall(x,y)&&!same([x,y],player)&&!same([x,y],w.chest)&&!same([x,y],w.exit)){ctx.fillStyle="#f8a9d31c";ctx.fillRect(x*TILE+20,y*TILE+20,5,5)}}
+ // portal
+ const [ex,ey]=w.exit;ctx.fillStyle=unlocked?"#8af4d8":"#51405d";ctx.fillRect(ex*TILE+9,ey*TILE+5,30,38);
+ ctx.fillStyle=unlocked?"#d7fff3":"#84738b";ctx.fillRect(ex*TILE+14,ey*TILE+10,20,33);
+ ctx.fillStyle="#171126";ctx.fillRect(ex*TILE+27,ey*TILE+25,3,3);
+ // cofre
+ const [cx,cy]=w.chest;
+ ctx.fillStyle=quizSolved?"#a7d9a3":"#c47a36";ctx.fillRect(cx*TILE+8,cy*TILE+19,32,22);
+ ctx.fillStyle=quizSolved?"#d9ffd0":"#f4b84d";ctx.fillRect(cx*TILE+8,cy*TILE+14,32,10);
+ ctx.fillStyle="#6e3e2d";ctx.fillRect(cx*TILE+21,cy*TILE+18,6,9);
+ if(!quizSolved){ctx.fillStyle="#fff2a6";ctx.font="bold 15px sans-serif";ctx.fillText("?",cx*TILE+21,cy*TILE-1)}
+ drawPlayer();
+}
+function drawPlayer(){
+ const x=player.x*TILE,y=player.y*TILE,frame=Math.floor(player.step/2)%2;
+ // sombra
+ ctx.fillStyle="#09071388";ctx.fillRect(x+11,y+39,27,5);
+ // piernas y zapatos
+ ctx.fillStyle="#25243a";
+ if(frame){ctx.fillRect(x+16,y+31,7,11);ctx.fillRect(x+27,y+31,7,9);ctx.fillRect(x+13,y+40,11,4);ctx.fillRect(x+28,y+39,10,4)}
+ else{ctx.fillRect(x+17,y+31,7,10);ctx.fillRect(x+27,y+31,7,10);ctx.fillRect(x+14,y+40,11,4);ctx.fillRect(x+27,y+40,11,4)}
+ // torso ropa casual
+ ctx.fillStyle="#e8d9e8";ctx.fillRect(x+13,y+20,23,15);
+ ctx.fillStyle="#34405c";ctx.fillRect(x+16,y+22,17,13);
+ ctx.fillStyle="#25243a";ctx.fillRect(x+10,y+23,5,12);ctx.fillRect(x+34,y+23,5,12);
+ // cuello y collar dorado
+ ctx.fillStyle="#e9b99a";ctx.fillRect(x+21,y+16,8,6);
+ ctx.fillStyle="#ffd76a";ctx.fillRect(x+20,y+21,10,2);ctx.fillRect(x+24,y+22,2,4);
+ // cara
+ ctx.fillStyle="#e8b99b";ctx.fillRect(x+16,y+5,18,15);
+ // pelo negro pixelado
+ ctx.fillStyle="#17131d";ctx.fillRect(x+14,y+4,22,8);ctx.fillRect(x+13,y+8,5,10);ctx.fillRect(x+31,y+8,5,8);ctx.fillRect(x+18,y+1,14,5);
+ // ojos
+ ctx.fillStyle="#29202a";ctx.fillRect(x+20,y+13,2,2);ctx.fillRect(x+29,y+13,2,2);
+ // flequillo
+ ctx.fillStyle="#17131d";ctx.fillRect(x+17,y+8,7,4);ctx.fillRect(x+25,y+7,8,4);
+}
+function refresh(){
+ levelLabel.textContent=`Mundo ${worldIndex+1} de 4 · ${current().name}`;
+ giftLabel.textContent=`🎁 Recuerdos: ${gifts}/4`;
+ drawFloor();
+}
+function move(dx,dy){
+ if(modalOpen||moveLock||document.getElementById('endScreen').style.display==="block")return;
+ const nx=player.x+dx,ny=player.y+dy;
+ if(hasWall(nx,ny))return;
+ player.x=nx;player.y=ny;player.step++;player.dir=dx||player.dir;
+ refresh();
+ if(same([nx,ny],current().chest)&&!quizSolved)openQuiz();
+ if(same([nx,ny],current().exit)){
+  if(unlocked)nextWorld();
+  else showToast("El portal todavía está cerrado. ¡Encontrá el regalo!"); 
+ }
+}
+function openQuiz(){
+ modalOpen=true;const w=current();
+ document.getElementById('quizTitle').textContent="¡Encontraste un regalo! 🎁";
+ document.getElementById('questionText').textContent=w.question;
+ document.getElementById('feedback').textContent="Elegí una respuesta.";
+ document.getElementById('closeQuiz').style.display="none";
+ const holder=document.getElementById('answers');holder.innerHTML="";
+ w.options.forEach((opt,i)=>{
+  const b=document.createElement('button');b.textContent=opt;
+  b.onclick=()=>{
+   if(i===w.correct){
+    quizSolved=true;unlocked=true;gifts++;
+    document.getElementById('feedback').textContent="¡Correcto! El regalo es tuyo. 💗";
+    holder.innerHTML="";
+    document.getElementById('questionText').textContent="¡Desbloqueaste el recuerdo!";
+    document.getElementById('closeQuiz').style.display="block";
+    refresh();
+   }else{
+    document.getElementById('feedback').textContent="Nopp, Pista: "+w.hint;
+   }
+  };
+  holder.appendChild(b);
+ });
+ quizModal.classList.add('show');
+}
+document.getElementById('closeQuiz').onclick=()=>{
+ quizModal.classList.remove('show');modalOpen=false;
+ document.getElementById('memoryTitle').textContent="Un recuerdo para nosotros 💌";
+ document.getElementById('memoryText').textContent=current().memory;
+ memoryModal.classList.add('show');modalOpen=true;
+};
+document.getElementById('continueBtn').onclick=()=>{memoryModal.classList.remove('show');modalOpen=false;refresh()};
+function nextWorld(){
+ if(worldIndex===worlds.length-1){
+  document.getElementById('gamePanel').style.display="none";
+  document.getElementById('endScreen').style.display="block";return;
+ }
+ worldIndex++;player={...player,x:current().start[0],y:current().start[1],step:0};unlocked=false;quizSolved=false;refresh();
+}
+let toastTimer;
+function showToast(message){
+ const old=document.getElementById('toast');if(old)old.remove();
+ const el=document.createElement('div');el.id='toast';el.textContent=message;
+ el.style.cssText="position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#2c1940;border:1px solid #d17ab6;padding:12px 18px;border-radius:14px;z-index:9;text-align:center;width:max-content;max-width:90vw";
+ document.body.appendChild(el);clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.remove(),1900);
+}
+document.addEventListener('keydown',e=>{
+ const key=e.key.toLowerCase(),moves={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ if(moves[key]){e.preventDefault();move(...moves[key])}
+});
+document.querySelectorAll('[data-move]').forEach(b=>{
+ const [dx,dy]=b.dataset.move.split(',').map(Number);
+ b.addEventListener('click',()=>move(dx,dy));
+});
+refresh();
+</script>
+</body>
+</html>
